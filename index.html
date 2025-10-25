@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Billing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            font-family: 'Courier New', monospace;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #2d2d2d;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .separator {
+            border-top: 2px solid #4a4a4a;
+            margin: 15px 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            margin: 20px 0;
+        }
+
+        .input-line {
+            margin: 10px 0;
+        }
+
+        .input-line label {
+            display: inline-block;
+            width: 180px;
+        }
+
+        .input-line input {
+            background-color: #1e1e1e;
+            border: 1px solid #4a4a4a;
+            color: #d4d4d4;
+            padding: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .input-line input:focus {
+            outline: none;
+            border-color: #007acc;
+        }
+
+        .bill-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .bill-section.show {
+            display: block;
+        }
+
+        .bill-title {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            border-bottom: 2px dashed #4a4a4a;
+        }
+
+        td {
+            border-bottom: 1px dashed #4a4a4a;
+        }
+
+        .total-row {
+            font-weight: bold;
+            font-size: 16px;
+            padding-top: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #005a9e;
+        }
+
+        .item-inputs {
+            margin: 20px 0;
+        }
+
+        .item-group {
+            background-color: #1e1e1e;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            border: 1px solid #4a4a4a;
+        }
+
+        .item-title {
+            color: #4ec9b0;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="separator"></div>
+        <div class="header">
+            <h1>Welcome to Simple Billing System</h1>
+        </div>
+        <div class="separator"></div>
+
+        <div class="input-section" id="inputSection">
+            <div class="input-line">
+                <label>Enter number of items:</label>
+                <input type="number" id="numItems" min="1" value="2">
+            </div>
+            <button onclick="generateItemInputs()">Next</button>
+
+            <div class="item-inputs" id="itemInputs" style="display: none;">
+                <!-- Item inputs will be generated here -->
+            </div>
+        </div>
+
+        <div class="bill-section" id="billSection">
+            <div class="separator"></div>
+            <div class="bill-title">Final Bill</div>
+            <div class="separator"></div>
+            
+            <table id="billTable">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="billBody">
+                </tbody>
+            </table>
+            
+            <div class="separator"></div>
+            <div class="total-row" id="grandTotal"></div>
+            <div class="separator"></div>
+            <div class="footer">Thank you! Visit again!</div>
+            <div class="separator"></div>
+
+            <button onclick="reset()">New Bill</button>
+        </div>
+    </div>
+
+    <script>
+        let itemCount = 0;
+
+        function generateItemInputs() {
+            itemCount = parseInt(document.getElementById('numItems').value);
+            if (itemCount < 1) {
+                alert('Please enter at least 1 item');
+                return;
+            }
+
+            const itemInputsDiv = document.getElementById('itemInputs');
+            itemInputsDiv.innerHTML = '';
+
+            for (let i = 1; i <= itemCount; i++) {
+                const itemGroup = document.createElement('div');
+                itemGroup.className = 'item-group';
+                itemGroup.innerHTML = `
+                    <div class="item-title">Enter details for item ${i}:</div>
+                    <div class="input-line">
+                        <label>Item name:</label>
+                        <input type="text" id="name${i}" placeholder="e.g., SANTOOR SOAP">
+                    </div>
+                    <div class="input-line">
+                        <label>Quantity:</label>
+                        <input type="number" id="qty${i}" min="1" value="1">
+                    </div>
+                    <div class="input-line">
+                        <label>Price (per item):</label>
+                        <input type="number" id="price${i}" min="0" step="0.01" placeholder="e.g., 27">
+                    </div>
+                `;
+                itemInputsDiv.appendChild(itemGroup);
+            }
+
+            const submitBtn = document.createElement('button');
+            submitBtn.textContent = 'Generate Bill';
+            submitBtn.onclick = generateBill;
+            itemInputsDiv.appendChild(submitBtn);
+
+            itemInputsDiv.style.display = 'block';
+        }
+
+        function generateBill() {
+            const items = [];
+            let valid = true;
+
+            for (let i = 1; i <= itemCount; i++) {
+                const name = document.getElementById(name${i}).value.trim();
+                const qty = parseInt(document.getElementById(qty${i}).value);
+                const price = parseFloat(document.getElementById(price${i}).value);
+
+                if (!name || !qty || !price) {
+                    alert(Please fill all fields for item ${i});
+                    valid = false;
+                    break;
+                }
+
+                items.push({ name, qty, price, total: qty * price });
+            }
+
+            if (!valid) return;
+
+            const billBody = document.getElementById('billBody');
+            billBody.innerHTML = '';
+
+            let grandTotal = 0;
+
+            items.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.price.toFixed(2)}</td>
+                    <td>${item.total.toFixed(2)}</td>
+                `;
+                billBody.appendChild(row);
+                grandTotal += item.total;
+            });
+
+            document.getElementById('grandTotal').textContent = Grand Total: ?${grandTotal.toFixed(2)};
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('billSection').classList.add('show');
+        }
+
+        function reset() {
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('billSection').classList.remove('show');
+            document.getElementById('itemInputs').style.display = 'none';
+            document.getElementById('numItems').value = '2';
+        }
+    </script>
+</body>
+</html>
